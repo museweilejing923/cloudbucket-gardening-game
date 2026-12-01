@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLOUDBUCKET — Pair &amp; Pour</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21V9' stroke='%2357a639' stroke-width='2' fill='none'/%3E%3Cpath d='M12 13c-4 0-6-2-6-5 3 0 5 1 6 3 1-2 3-3 6-3 0 3-2 5-6 5Z' fill='%2357a639'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="stage">
+  <header id="topbar">
+    <div id="title-block">
+      <div id="game-title">CLOUDBUCKET</div>
+      <div id="game-sub">Pair &amp; Pour · plant companions</div>
+      <div id="day-line"><span id="day-label">Day 1 of 28</span> · <span id="week-label">Sprout Week</span></div>
+    </div>
+    <div id="calendar" aria-label="Season calendar"></div>
+  </header>
+
+  <main id="play-area">
+    <aside id="seed-panel" class="panel">
+      <h2>Seeds</h2>
+      <div id="seed-list"></div>
+      <div class="panel-note">Click a card to select, Buy to restock. Keys 1–5.</div>
+    </aside>
+
+    <section id="garden-wrap">
+      <canvas id="garden" aria-label="Garden beds: click to plant, water and harvest"></canvas>
+      <div id="banner" role="status"></div>
+    </section>
+
+    <aside id="side-panel" class="panel">
+      <div id="coins-card">
+        <div class="coins-label">Coins</div>
+        <div id="coins">40</div>
+        <div id="goal-label">Goal 600 · Grade C pace</div>
+      </div>
+      <h2>Harvest basket</h2>
+      <div id="basket-list"></div>
+      <div id="basket-value" class="panel-note">Sells tonight: 0 coins</div>
+      <div id="order-card"></div>
+    </aside>
+  </main>
+
+  <footer id="bottombar">
+    <div id="hint-wrap">
+      <div id="hint">Pick a seed, then click an empty bed to plant.</div>
+      <div id="tool-row">
+        <button id="tool-water" type="button">Water (W)</button>
+        <button id="tool-harvest" type="button">Harvest (H)</button>
+        <button id="refill-btn" type="button">Refill can · 2 energy</button>
+        <button id="mute-btn" type="button">Sound: on (M)</button>
+      </div>
+    </div>
+    <div id="energy-wrap">
+      <div class="gauge-label">Energy</div>
+      <div id="energy-pips" class="pips"></div>
+      <div class="gauge-label">Can</div>
+      <div id="can-pips" class="pips"></div>
+    </div>
+    <div id="barrel-wrap">
+      <div id="barrel-label">Rain barrel 8/12</div>
+      <div id="barrel-track"><div id="barrel-fill"></div></div>
+      <div class="panel-note">Rain refills the can free and tops up the barrel.</div>
+    </div>
+    <button id="end-day-btn" type="button">End Day<span>Space</span></button>
+  </footer>
+
+  <div id="title-card" class="overlay-card">
+    <div class="title-kicker">A 28-day gardening season</div>
+    <h1>CLOUDBUCKET</h1>
+    <div class="title-sub">Pair &amp; Pour</div>
+    <p>Rain is scarce. Catch it in your bucket, pour it where it counts,
+      and plant companions side by side — neighbours grow faster together.</p>
+    <ul>
+      <li><b>Plant</b> seeds in the 12 beds (keys 1–5, then click a bed)</li>
+      <li><b>Pour</b> water (W): lettuce loves it wet, peppers love it dry</li>
+      <li><b>Pair</b> companions for gold PAIR links and bonus growth</li>
+      <li><b>Harvest</b> ripe crops, sell at day end, chase 600 coins</li>
+    </ul>
+    <button id="start-btn" type="button">Start Season</button>
+    <div class="title-controls">Mouse + keys 1–5 · W water · H harvest · Space end day · R restart · M mute</div>
+  </div>
+
+  <div id="summary-card" class="overlay-card"></div>
+  <div id="end-card" class="overlay-card"></div>
+  <p id="status" role="status" aria-live="polite"></p>
+</div>
+<div id="tooltip"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
