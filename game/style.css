@@ -1,6 +1,7 @@
 /* CLOUDBUCKET layout and polish: dawn-cream stage, terracotta beds,
-   deep-teal UI. Outer radius 22, inner 14, layered shadows with a
-   1px transparent border, hover effects only where hover exists. */
+   deep-teal UI, Q-style pass. Outer radius 26, panels 18, cards 16
+   (outer = inner + padding), layered shadows with a 1px transparent
+   border, hover effects only where hover exists. */
 
 * {
   box-sizing: border-box;
@@ -27,9 +28,9 @@ body {
   height: 720px;
   flex: none;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: 26px;
   border: 1px solid transparent;
-  background: linear-gradient(180deg, #fdf3d8 0%, #f7d9a8 62%, #eec98f 100%);
+  background: linear-gradient(180deg, #fff6da 0%, #fbe7b8 62%, #f3d193 100%);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.3);
   padding: 8px;
   display: flex;
@@ -62,7 +63,7 @@ body {
   flex: none;
   background: #14532d;
   color: #fef9c3;
-  border-radius: 14px;
+  border-radius: 18px;
   border: 1px solid transparent;
   box-shadow: 0 6px 16px rgba(20, 83, 45, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   padding: 7px 12px;
@@ -97,7 +98,7 @@ body {
   display: flex;
   gap: 8px;
   background: rgba(255, 252, 244, 0.82);
-  border-radius: 14px;
+  border-radius: 18px;
   border: 1px solid transparent;
   box-shadow: 0 6px 16px rgba(120, 80, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   padding: 6px 8px;
@@ -134,9 +135,10 @@ body {
 }
 
 .day-cell {
+  position: relative;
   flex: 1;
   height: 38px;
-  border-radius: 8px;
+  border-radius: 11px;
   background: #f3e7c8;
   border: 1px solid rgba(120, 80, 20, 0.18);
   display: flex;
@@ -149,12 +151,17 @@ body {
 }
 
 .day-cell .rain-dot {
-  width: 7px;
-  height: 7px;
+  width: 9px;
+  height: 9px;
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
   background: #3b82c4;
+  box-shadow: inset -1.5px -1.5px 0 rgba(255, 255, 255, 0.45);
   margin-top: 2px;
+}
+
+.day-cell .sun-badge {
+  display: none;
 }
 
 .day-cell.past {
@@ -166,7 +173,28 @@ body {
   background: #ffd94d;
   color: #3d2405;
   border-color: #b45309;
-  box-shadow: 0 0 0 2px #f59e0b, 0 4px 10px rgba(245, 158, 11, 0.4);
+  box-shadow: 0 0 0 2px #f59e0b, 0 0 0 4px rgba(245, 158, 11, 0.3), 0 4px 10px rgba(245, 158, 11, 0.4);
+}
+
+.day-cell.today .sun-badge {
+  display: flex;
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #fff7dd;
+  color: #e07b2a;
+  border: 1px solid rgba(180, 120, 20, 0.55);
+  box-shadow: 0 2px 5px rgba(120, 80, 20, 0.3);
+  align-items: center;
+  justify-content: center;
+}
+
+.day-cell.today .sun-badge svg {
+  width: 12px;
+  height: 12px;
 }
 
 /* ---- play area ---- */
@@ -180,7 +208,7 @@ body {
 
 .panel {
   background: rgba(255, 252, 244, 0.92);
-  border-radius: 14px;
+  border-radius: 18px;
   border: 1px solid transparent;
   box-shadow: 0 8px 20px rgba(120, 80, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   padding: 10px;
@@ -221,7 +249,7 @@ body {
   gap: 7px;
   align-items: center;
   background: #fffdf4;
-  border-radius: 14px;
+  border-radius: 16px;
   border: 2px solid rgba(120, 80, 20, 0.14);
   padding: 5px 7px;
   cursor: pointer;
@@ -232,7 +260,13 @@ body {
 
 .seed-card.selected {
   border-color: #f59e0b;
-  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 6px 14px rgba(120, 80, 20, 0.16);
+  background: #fff3cf;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 6px 14px rgba(120, 80, 20, 0.18);
+}
+
+.seed-card.selected .seed-icon {
+  background: #ffe9a8;
+  box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.5);
 }
 
 .seed-card.empty {
@@ -240,20 +274,22 @@ body {
 }
 
 .seed-icon {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   flex: none;
   color: var(--crop);
   background: #f7ecd2;
-  border-radius: 9px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -2px 4px rgba(120, 80, 20, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .seed-icon svg {
-  width: 21px;
-  height: 21px;
+  width: 28px;
+  height: 28px;
 }
 
 .seed-main {
@@ -272,7 +308,7 @@ body {
   display: inline-block;
   background: #14532d;
   color: #fef9c3;
-  border-radius: 5px;
+  border-radius: 7px;
   font-size: 10px;
   padding: 1px 5px;
   vertical-align: 1px;
@@ -319,10 +355,10 @@ body {
   background: #0f766e;
   color: #ecfdf5;
   border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 3px 7px;
+  border-radius: 10px;
+  padding: 3px 8px;
   cursor: pointer;
-  box-shadow: 0 3px 8px rgba(15, 118, 110, 0.3);
+  box-shadow: 0 3px 8px rgba(15, 118, 110, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   white-space: nowrap;
 }
 
@@ -341,7 +377,7 @@ body {
   display: block;
   width: 778px;
   height: 512px;
-  border-radius: 14px;
+  border-radius: 18px;
   border: 1px solid transparent;
   box-shadow: 0 10px 24px rgba(120, 80, 20, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.5);
   cursor: pointer;
@@ -380,7 +416,7 @@ body {
 #coins-card {
   background: #14532d;
   color: #fef9c3;
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1px solid transparent;
   box-shadow: 0 6px 16px rgba(20, 83, 45, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   padding: 8px 12px;
@@ -399,10 +435,11 @@ body {
 }
 
 #coins {
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 900;
   color: #ffd94d;
   line-height: 1;
+  text-shadow: 0 2px 0 rgba(61, 36, 5, 0.45), 0 0 12px rgba(255, 217, 77, 0.35);
 }
 
 #goal-label {
@@ -422,26 +459,29 @@ body {
   gap: 8px;
   background: #fffdf4;
   border: 1px solid rgba(120, 80, 20, 0.12);
-  border-radius: 10px;
-  padding: 5px 9px;
+  border-radius: 13px;
+  padding: 4px 9px;
   font-size: 13px;
 }
 
 .basket-row.has {
   border-color: #f59e0b;
   background: #fff7dd;
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.3);
 }
 
 .basket-icon {
-  width: 20px;
-  height: 20px;
+  width: 26px;
+  height: 26px;
   color: var(--crop);
   display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .basket-icon svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 
 .basket-name {
@@ -458,7 +498,7 @@ body {
   margin-top: auto;
   background: #fff3cf;
   border: 2px dashed #d9a441;
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 10px 12px;
 }
 
@@ -507,7 +547,7 @@ body {
   gap: 10px;
   align-items: stretch;
   background: rgba(255, 252, 244, 0.92);
-  border-radius: 14px;
+  border-radius: 18px;
   border: 1px solid transparent;
   box-shadow: 0 8px 20px rgba(120, 80, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   padding: 9px 12px;
@@ -541,9 +581,10 @@ body {
   background: #fffdf4;
   color: #14532d;
   border: 2px solid rgba(20, 83, 45, 0.25);
-  border-radius: 10px;
-  padding: 6px 12px;
+  border-radius: 13px;
+  padding: 6px 13px;
   cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 #tool-row button.selected {
@@ -581,19 +622,20 @@ body {
 
 .pip {
   width: 15px;
-  height: 12px;
-  border-radius: 4px;
+  height: 13px;
+  border-radius: 6px;
   background: rgba(120, 100, 60, 0.2);
+  box-shadow: inset 0 1px 2px rgba(90, 60, 20, 0.18);
 }
 
 .pip.energy.on {
-  background: #f5b921;
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.15);
+  background: linear-gradient(180deg, #ffd94d, #f5b921);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .pip.water.on {
-  background: #4aa3d8;
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.15);
+  background: linear-gradient(180deg, #7cc4ee, #4aa3d8);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 #barrel-wrap {
@@ -611,17 +653,19 @@ body {
 }
 
 #barrel-track {
-  height: 14px;
-  border-radius: 7px;
+  height: 15px;
+  border-radius: 8px;
   background: rgba(120, 100, 60, 0.2);
+  box-shadow: inset 0 1px 3px rgba(90, 60, 20, 0.25);
   overflow: hidden;
 }
 
 #barrel-fill {
   height: 100%;
   width: 66%;
-  background: linear-gradient(90deg, #3b82c4, #4aa3d8);
-  border-radius: 7px;
+  background: linear-gradient(180deg, #7cc4ee, #3b82c4);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
   transition: width 0.3s ease;
 }
 
@@ -629,13 +673,13 @@ body {
   flex: none;
   width: 190px;
   font: inherit;
-  font-size: 22px;
+  font-size: 23px;
   font-weight: 900;
-  background: linear-gradient(180deg, #f5b921, #e07b2a);
+  background: linear-gradient(180deg, #ffd94d, #e07b2a);
   color: #3d2405;
   border: 1px solid transparent;
-  border-radius: 14px;
-  box-shadow: 0 10px 22px rgba(224, 123, 42, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  border-radius: 18px;
+  box-shadow: 0 10px 22px rgba(224, 123, 42, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 0 rgba(146, 64, 14, 0.25);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -684,7 +728,7 @@ body {
   transform: translate(-50%, -50%) scale(0.97);
   width: 520px;
   background: rgba(255, 252, 244, 0.97);
-  border-radius: 22px;
+  border-radius: 26px;
   border: 1px solid transparent;
   box-shadow: 0 30px 70px rgba(40, 25, 5, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   padding: 26px 30px;
@@ -745,13 +789,13 @@ body {
   font: inherit;
   font-size: 19px;
   font-weight: 900;
-  background: linear-gradient(180deg, #f5b921, #e07b2a);
+  background: linear-gradient(180deg, #ffd94d, #e07b2a);
   color: #3d2405;
   border: 1px solid transparent;
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 13px 34px;
   cursor: pointer;
-  box-shadow: 0 10px 22px rgba(224, 123, 42, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 22px rgba(224, 123, 42, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 0 rgba(146, 64, 14, 0.25);
 }
 
 .title-controls {

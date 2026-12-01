@@ -6,12 +6,15 @@ import { BARREL_CAP, CAN_CAPACITY, DAY_ENERGY, basketValue, currentOrder } from 
 
 const $ = (id) => document.getElementById(id);
 
+// Chibi crop avatars: the same round faces the beds wear, so the seed
+// cards and the garden read as one cast. Faces share one ink + blush.
+const FACE = '<circle cx="9.6" cy="13.4" r="1.15" fill="#2b3e20"/><circle cx="14.4" cy="13.4" r="1.15" fill="#2b3e20"/><path d="M10.6 15.6c.9 1 1.9 1 2.8 0" stroke="#2b3e20" stroke-width="1.1" fill="none" stroke-linecap="round"/><ellipse cx="7.4" cy="15.2" rx="1.5" ry="1" fill="#f68c8c" opacity=".55"/><ellipse cx="16.6" cy="15.2" rx="1.5" ry="1" fill="#f68c8c" opacity=".55"/>';
 const CROP_ICONS = {
-  sunbean: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 13c-4 0-6-2-6-5 3 0 5 1 6 3 1-2 3-3 6-3 0 3-2 5-6 5Z" fill="currentColor"/></svg>',
-  lettuce: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="6" fill="currentColor"/><path d="M5 12c1-4 4-6 7-6 3 0 6 2 7 6-2-2-4-3-7-3s-5 1-7 3Z" fill="currentColor" opacity=".65"/></svg>',
-  pepper: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="8" width="10" height="12" rx="4" fill="currentColor"/><path d="M10 8c0-2 1-3 2-4 1 1 2 2 2 4Z" fill="currentColor" opacity=".65"/></svg>',
-  melon: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="8" ry="6" fill="currentColor"/><path d="M9 9c1 2 1 4 0 6M15 9c-1 2-1 4 0 6" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7"/></svg>',
-  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.2 5.4L20 9l-4.2 3.8L17 18l-5-3-5 3 1.2-5.2L4 9l5.8-.6Z" fill="currentColor"/></svg>',
+  sunbean: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1.5 2 4 2.4 6 1.2C17.4 7 15.4 8.4 12.6 8.2c-2.8-.2-4.6-1.8-4.9-4.4C9.6 4.6 11 4.2 12 3Z" fill="#6cb84a"/><ellipse cx="12" cy="14.6" rx="5.4" ry="7" fill="#8fd14f"/><ellipse cx="12" cy="11" rx="2.6" ry="2.4" fill="#6cb84a" opacity=".7"/><ellipse cx="12" cy="17.6" rx="2.6" ry="2.4" fill="#6cb84a" opacity=".7"/>${FACE}</svg>`,
+  lettuce: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.4" cy="10" r="3.4" fill="#7fb85e"/><circle cx="17.6" cy="10" r="3.4" fill="#7fb85e"/><circle cx="12" cy="6.4" r="3.6" fill="#a8d08d"/><circle cx="6.8" cy="16.4" r="3.4" fill="#a8d08d"/><circle cx="17.2" cy="16.4" r="3.4" fill="#a8d08d"/><circle cx="12" cy="13" r="6.4" fill="#cdeab2"/>${FACE}</svg>`,
+  pepper: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c.6-1.4 1.8-2.2 3.2-2.4-.2 1.4-.9 2.6-2 3.4Z" fill="#3e7d3a"/><path d="M7.2 6.4c1.6-1 8-1 9.6 0 1.6 1.2 2.4 4 2 7-.5 3.8-2.8 6.6-6.8 6.6S5.7 17.2 5.2 13.4c-.4-3 .4-5.8 2-7Z" fill="#e2483d"/><ellipse cx="9" cy="11" rx="1.5" ry="3.4" fill="#fff" opacity=".45"/><path d="M8 6.6c2.6-1.4 5.4-1.4 8 0-.8 1.2-2.4 1.8-4 1.8S8.8 7.8 8 6.6Z" fill="#3e7d3a"/>${FACE}</svg>`,
+  melon: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.4c.4-1.6 1.6-2.8 3.4-3.2-.2 1.8-1 3.2-2.4 4Z" fill="#5d815f"/><circle cx="12" cy="13.6" r="7.6" fill="#3b4a8f"/><path d="M7.6 8.2c-1.4 3.4-1.4 7.4 0 10.8M16.4 8.2c1.4 3.4 1.4 7.4 0 10.8" stroke="#a0b4f0" stroke-width="1.3" fill="none" opacity=".6"/><path d="M8.6 9.6c.8-.9 2-1.2 3.1-.9-.9.2-1.7.9-2 1.8-.3-.4-.7-.7-1.1-.9Z" fill="#f7e7a0"/>${FACE}</svg>`,
+  star: `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#f5b921"><circle cx="12" cy="5.6" r="3.4"/><circle cx="18.2" cy="10.2" r="3.4"/><circle cx="15.8" cy="17.4" r="3.4"/><circle cx="8.2" cy="17.4" r="3.4"/><circle cx="5.8" cy="10.2" r="3.4"/></g><circle cx="12" cy="12.4" r="4.4" fill="#e07b2a"/>${FACE}</svg>`,
 };
 
 export function cropIcon(cropId) {
@@ -35,7 +38,7 @@ export function buildCalendar() {
       const cell = document.createElement('div');
       cell.className = 'day-cell';
       cell.id = `day-cell-${d}`;
-      cell.innerHTML = `<span class="day-num">${d}</span>${RAIN_DAYS.includes(d) ? '<span class="rain-dot" title="Rain forecast"></span>' : ''}`;
+      cell.innerHTML = `<span class="sun-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></g><circle cx="12" cy="12" r="4" fill="currentColor"/></svg></span><span class="day-num">${d}</span>${RAIN_DAYS.includes(d) ? '<span class="rain-dot" title="Rain forecast"></span>' : ''}`;
       cells.appendChild(cell);
     }
     group.appendChild(cells);
@@ -119,8 +122,8 @@ export function renderHud(state, ui) {
       sunbean: 'Fast · moist soil',
       lettuce: 'Loves wet soil',
       pepper: 'Loves dry soil',
-      melon: 'Slow · big payoff',
-      star: 'Boosts all pairs',
+      melon: 'Slow · high pay',
+      star: 'Boosts pairs',
     };
     tag.textContent = mult > 1 ? `${week.name.replace(' Week', '')} x${mult}` : shortTag[id];
     tag.classList.toggle('hot', mult > 1);

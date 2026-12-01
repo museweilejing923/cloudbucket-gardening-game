@@ -35,15 +35,17 @@ export function stageCover(state, view) {
   plantAt(state, 1, 'sunbean', 2, 1);
   plantAt(state, 2, 'lettuce', 2, 2);
   plantAt(state, 3, 'melon', 4, 1);
-  plantAt(state, 4, 'sunbean', 1, 1);
+  plantAt(state, 4, 'star', 2, 1);
   plantAt(state, 5, 'pepper', 3, 1);
-  plantAt(state, 6, 'star', 2, 1);
+  plantAt(state, 6, 'lettuce', 1, 2);
   plantAt(state, 7, 'lettuce', 3, 2);
   plantAt(state, 8, 'melon', 3, 1);
   plantAt(state, 9, 'sunbean', 0, 1);
   plantAt(state, 10, 'pepper', 1, 0);
   plantAt(state, 11, 'star', 3, 1);
-  view.pourBed = 4;
+  // Pour on the centre sprout so the splash lands mid-frame and the
+  // little lettuce wears its joyful face for the poster shot.
+  view.pourBed = 6;
   view.pourT = 0.5;
   popupAt(view, 0, '+27', '#ffd94d');
   popupAt(view, 1, '+11', '#b7e28a');
