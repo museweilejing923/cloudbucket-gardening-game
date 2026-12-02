@@ -433,21 +433,28 @@ export function drawBedFrame(ctx, rect, hovered, ripePulse) {
 }
 
 function drawSeedMound(ctx, cx, base) {
-  blob(ctx, cx, base - 2, 30, 12, '#7c4f2a');
-  blob(ctx, cx, base - 6, 20, 8, '#8a5a33', false);
-  // Plump seeds with a shine, plus a tiny green tip peeking out.
-  for (const dx of [-13, 0, 13]) {
-    blob(ctx, cx + dx, base - 8, 5, 3.8, '#f3e2b3');
+  // rx 32 at the 2.85 stage scale spans 91px each way — big and
+  // readable, but the mound stays inside the bed frame.
+  blob(ctx, cx, base - 2, 32, 15, '#7c4f2a');
+  blob(ctx, cx, base - 7, 22, 10, '#8a5a33', false);
+  // Plump seeds with a shine, plus a two-leaf tip peeking out so the
+  // seed stage reads as "just planted" even at thumbnail size.
+  for (const dx of [-16, 0, 16]) {
+    blob(ctx, cx + dx, base - 9, 6.5, 4.8, '#f3e2b3');
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
     ctx.beginPath();
-    ctx.arc(cx + dx - 1.6, base - 9.6, 1.3, 0, Math.PI * 2);
+    ctx.arc(cx + dx - 2, base - 11, 1.6, 0, Math.PI * 2);
     ctx.fill();
   }
-  leaf(ctx, cx, base - 10, 10, -1.2, '#8fd14f');
+  leaf(ctx, cx, base - 12, 14, -2.0, '#8fd14f');
+  leaf(ctx, cx, base - 12, 14, -1.1, '#a8e063');
 }
 
-function drawSprout(ctx, cx, base, color, mood, look) {
-  // Round bulb body wearing one big leaf as a hat.
+function drawSprout(ctx, cx, base, color, fruit, mood, look) {
+  // Round bulb body wearing one big leaf as a hat. The bulb is tinted
+  // with the crop's fruit colour so every crop is recognisable from
+  // the sprout stage; a pale face patch keeps the face legible on
+  // dark fruit colours (moonmelon indigo, ember red).
   ctx.strokeStyle = '#3e7d3a';
   ctx.lineWidth = 3;
   ctx.lineCap = 'round';
@@ -455,7 +462,15 @@ function drawSprout(ctx, cx, base, color, mood, look) {
   ctx.moveTo(cx, base);
   ctx.quadraticCurveTo(cx + 1, base - 8, cx, base - 14);
   ctx.stroke();
-  blob(ctx, cx, base - 16, 14, 11, '#eef7d8');
+  blob(ctx, cx, base - 16, 14, 11, fruit);
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.beginPath();
+  ctx.ellipse(cx - 5.5, base - 20.5, 4.6, 2.6, -0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,252,240,0.88)';
+  ctx.beginPath();
+  ctx.ellipse(cx, base - 15, 10, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
   leaf(ctx, cx - 2, base - 24, 24, -0.9, color);
   leaf(ctx, cx + 4, base - 23, 18, -2.2, color);
   face(ctx, cx, base - 15, 11, mood, look);
@@ -564,6 +579,19 @@ function drawLettuce(ctx, cx, base, stage, ripe, mood, look) {
 function drawPepper(ctx, cx, base, stage, ripe, mood, look, time) {
   drawBush(ctx, cx, base, '#3e7d3a', mood === 'soggy');
   if (stage === 2) {
+    // Two small pale-orange buds on the leafy bush, so the leafy stage
+    // already hints at the lanterns to come (distinct from stage 3).
+    for (const [dx, dy] of [[-17, -27], [18, -25]]) {
+      blob(ctx, cx + dx, base + dy, 4.6, 5.6, '#f2b879');
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.beginPath();
+      ctx.ellipse(cx + dx - 1.6, base + dy - 2, 1.4, 2.2, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#3e7d3a';
+      ctx.beginPath();
+      ctx.ellipse(cx + dx, base + dy - 5.4, 3, 1.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     face(ctx, cx, base - 19, 10, mood, look);
     return;
   }
@@ -710,7 +738,7 @@ export function drawPlant(ctx, bed, rect, time, fx = {}) {
   // Plants are drawn big and round so every stage reads at thumbnail
   // size: local chibi art scaled up to fill most of the bed. The seed
   // mound and sprout get extra scale — they were the smallest reads.
-  const PLANT_SCALE = stage === 0 ? 2.6 : stage === 1 ? 2.45 : 2.12;
+  const PLANT_SCALE = stage === 0 ? 2.85 : stage === 1 ? 2.6 : 2.12;
   ctx.save();
   ctx.translate(cx, base);
   ctx.scale(PLANT_SCALE, PLANT_SCALE);
@@ -718,7 +746,7 @@ export function drawPlant(ctx, bed, rect, time, fx = {}) {
   if (stage === 0) {
     drawSeedMound(ctx, cx, base);
   } else if (stage === 1) {
-    drawSprout(ctx, cx, base, CROPS[bed.crop].hue, mood, look);
+    drawSprout(ctx, cx, base, CROPS[bed.crop].hue, CROPS[bed.crop].fruit, mood, look);
   } else if (bed.crop === 'sunbean') {
     drawSunbean(ctx, cx, base, stage, ripe, mood, look, time);
   } else if (bed.crop === 'lettuce') {
@@ -890,14 +918,14 @@ export function drawPairLinks(ctx, state, time, pairs = activePairs(state)) {
     const qy = my + (dx / len) * bow - 6;
     ctx.save();
     ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(245,158,11,0.25)';
-    ctx.lineWidth = 11;
+    ctx.strokeStyle = 'rgba(245,158,11,0.16)';
+    ctx.lineWidth = 7;
     ctx.beginPath();
     ctx.moveTo(a.x, a.y);
     ctx.quadraticCurveTo(qx, qy, b.x, b.y);
     ctx.stroke();
     ctx.strokeStyle = 'rgba(245,158,11,0.85)';
-    ctx.lineWidth = 4.5;
+    ctx.lineWidth = 3.6;
     ctx.setLineDash([10, 7]);
     ctx.lineDashOffset = -time * 16;
     ctx.beginPath();
@@ -909,16 +937,16 @@ export function drawPairLinks(ctx, state, time, pairs = activePairs(state)) {
     const bx = (a.x + 2 * qx + b.x) / 4;
     const by = (a.y + 2 * qy + b.y) / 4;
     ctx.fillStyle = '#fff7dd';
-    roundRect(ctx, bx - 32, by - 11, 64, 22, 11);
+    roundRect(ctx, bx - 29, by - 10, 58, 20, 10);
     ctx.fill();
     ctx.strokeStyle = 'rgba(180,120,20,0.75)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    leaf(ctx, bx - 27, by + 3, 12, -0.7, '#57a639');
+    leaf(ctx, bx - 24, by + 3, 10.5, -0.7, '#57a639');
     ctx.fillStyle = '#7a4a08';
-    ctx.font = '800 11px system-ui, sans-serif';
+    ctx.font = '800 10.5px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('PAIR +1', bx + 7, by + 4);
+    ctx.fillText('PAIR +1', bx + 6, by + 3.8);
     ctx.restore();
   }
 }
@@ -973,26 +1001,61 @@ export function drawCanInHand(ctx, state, view) {
   // Big in the bottom-right foreground so "watering can in hand" reads
   // at thumbnail size; the spout kisses the last bed's lower edge but
   // stays below its crop's face.
-  const cx = 716;
-  const cy = 478;
-  const S = 1.15;
+  const cx = 700;
+  const cy = 468;
+  const S = 1.3;
   // Ground shadow.
   ctx.fillStyle = 'rgba(90,55,15,0.25)';
   ctx.beginPath();
-  ctx.ellipse(cx + 2, cy + 30, 62, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + 2, cy + 32, 72, 10, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(S, S);
   ctx.rotate(tilt);
-  // Gloved palm behind the body's top-right corner, wrist and cuff
-  // entering from the frame edge; fingers wrap the handle (drawn with
-  // the handle below) so the grip reads clearly.
-  blob(ctx, 28, -32, 20, 16, '#2f7d5b');
-  blob(ctx, 46, -22, 13, 10, '#35966c');
-  ctx.fillStyle = '#14532d';
-  roundRect(ctx, 42, -30, 24, 16, 8);
+  // Denim sleeve and forearm entering from the right canvas edge, so
+  // the arm visibly reaches in and holds the can. Drawn first (behind
+  // palm and body) and long enough to stay off-canvas while tilted.
+  ctx.fillStyle = '#3f6d9e';
+  ctx.beginPath();
+  ctx.moveTo(28, -41);
+  ctx.lineTo(114, -47);
+  ctx.lineTo(114, -9);
+  ctx.lineTo(30, -7);
+  ctx.closePath();
   ctx.fill();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  // Stitching seams along the sleeve.
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+  ctx.lineWidth = 1.3;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(34, -36);
+  ctx.lineTo(112, -42);
+  ctx.moveTo(34, -12);
+  ctx.lineTo(112, -14);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Cuff band at the wrist.
+  ctx.fillStyle = '#33587f';
+  ctx.beginPath();
+  ctx.moveTo(28, -41);
+  ctx.lineTo(43, -42);
+  ctx.lineTo(43, -8);
+  ctx.lineTo(30, -7);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  // Mustard-orange gloved palm behind the body's top-right corner —
+  // warm orange against the teal can so the hand reads at thumbnail
+  // size. A darker shade blob sits low-right as the glove's shadow.
+  blob(ctx, 29, -29, 19, 15, '#c77f1a');
+  blob(ctx, 25, -35, 19, 15, '#f0a832');
+  blob(ctx, 43, -24, 11, 9, '#f0a832');
   // Short, fat, round can body with a soft vertical gradient.
   const bodyGrad = ctx.createLinearGradient(0, -32, 0, 30);
   bodyGrad.addColorStop(0, '#14a08f');
@@ -1050,21 +1113,33 @@ export function drawCanInHand(ctx, state, view) {
   ctx.beginPath();
   ctx.arc(-6, -32, 27, Math.PI * 1.05, Math.PI * 1.95);
   ctx.stroke();
-  // Three gloved fingers wrapped over the handle's right reach, plus a
-  // thumb resting on the body — the hand visibly holds the can.
-  ctx.fillStyle = '#35966c';
+  // Three long gloved fingers wrapped over the handle's top-right
+  // reach, plus a thumb resting on the body — the grip is unmistakable
+  // even at 768px wide. Each finger carries a knuckle crease and a
+  // shaded underside so it reads as a finger, not a blob.
   for (const [fx, fy, fr] of [[7.5, -55.4, -1.05], [16.1, -47.5, -0.61], [20.6, -36.7, -0.17]]) {
     ctx.save();
     ctx.translate(fx, fy);
     ctx.rotate(fr);
-    roundRect(ctx, -6, -9.5, 12, 19, 6);
+    ctx.fillStyle = '#c77f1a';
+    roundRect(ctx, -6.5, -10.5, 13, 24, 6.5);
+    ctx.fill();
+    ctx.fillStyle = '#f0a832';
+    roundRect(ctx, -6.5, -12, 13, 24, 6.5);
     ctx.fill();
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.3;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(199,127,26,0.85)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-4.5, 2.5);
+    ctx.lineTo(4.5, 2.5);
     ctx.stroke();
     ctx.restore();
   }
-  blob(ctx, 15, -21, 8, 10, '#35966c');
+  blob(ctx, 16, -19, 9, 11, '#c77f1a');
+  blob(ctx, 14, -21, 9, 11, '#f0a832');
   // Short upturned spout with a round rose head.
   ctx.strokeStyle = '#0f766e';
   ctx.lineWidth = 13;

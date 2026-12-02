@@ -1,7 +1,7 @@
 // DOM HUD: season calendar strip, seed panel, harvest basket, market
 // order card, gauges and the day-end / season-end cards. One job: HUD.
 
-import { CROPS, CROP_ORDER, RAIN_DAYS, SEASON_DAYS, STAGE_NAMES, WEEKS, bonusMultOn, gradeOf, priceOn, stageOf, weekInfo } from './crops.js';
+import { CROPS, CROP_ORDER, ORDERS, RAIN_DAYS, SEASON_DAYS, STAGE_NAMES, WEEKS, bonusMultOn, gradeOf, priceOn, stageOf, weekInfo } from './crops.js';
 import { BARREL_CAP, CAN_CAPACITY, DAY_ENERGY, basketValue, currentOrder } from './garden.js';
 
 const $ = (id) => document.getElementById(id);
@@ -119,10 +119,10 @@ export function renderHud(state, ui) {
     const mult = bonusMultOn(state.day, id);
     const tag = card.querySelector('.seed-tag');
     const shortTag = {
-      sunbean: 'Fast · moist soil',
+      sunbean: 'Fast · moist',
       lettuce: 'Loves wet soil',
       pepper: 'Loves dry soil',
-      melon: 'Slow · high pay',
+      melon: 'Slow · rich',
       star: 'Boosts pairs',
     };
     tag.textContent = mult > 1 ? `${week.name.replace(' Week', '')} x${mult}` : shortTag[id];
@@ -139,11 +139,15 @@ export function renderHud(state, ui) {
   const order = currentOrder(state);
   const orderCard = $('order-card');
   if (order) {
+    // Preview the next order in the rotation so players can plant
+    // ahead — the order chain depth reads at a glance.
+    const next = ORDERS[state.orderIndex + 1];
+    const nextLine = next ? `<div class="order-next">Next: ${next.text} · +${next.bonus}</div>` : '';
     orderCard.innerHTML = `
       <div class="order-title">Market order</div>
       <div class="order-text">${order.text}</div>
       <div class="order-progress"><span style="--crop:${CROPS[order.crop].fruit}">${CROP_ICONS[order.crop]}</span> ${Math.min(state.orderProgress, order.need)}/${order.need} ${CROPS[order.crop].name}s</div>
-      <div class="order-bonus">Bonus +${order.bonus} coins</div>`;
+      <div class="order-bonus">Bonus +${order.bonus} coins</div>${nextLine}`;
   } else {
     orderCard.innerHTML = '<div class="order-title">Market order</div><div class="order-text">All orders complete. Grow for coins!</div>';
   }
