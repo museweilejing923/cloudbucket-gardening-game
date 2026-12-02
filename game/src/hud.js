@@ -154,6 +154,17 @@ export function renderHud(state, ui) {
   $('barrel-label').textContent = `Rain barrel ${state.barrel}/${BARREL_CAP}`;
   $('refill-btn').disabled = state.can >= CAN_CAPACITY || state.barrel < 2 || state.energy < 2;
 
+  // Tomorrow's forecast under the barrel: makes the water-carries-over
+  // depth legible — plan tonight's pours around tonight's drying.
+  const forecast = document.querySelector('#barrel-wrap .panel-note');
+  if (forecast) {
+    forecast.textContent = state.over || state.day >= SEASON_DAYS
+      ? 'Season complete.'
+      : RAIN_DAYS.includes(state.day + 1)
+        ? 'Tomorrow: RAIN — every bed +1 soil, can refills free.'
+        : 'Tomorrow: dry — soil dries -1 tonight. Bed drops show moisture.';
+  }
+
   $('tool-water').classList.toggle('selected', ui.tool === 'water');
   $('tool-harvest').classList.toggle('selected', ui.tool === 'harvest');
   $('hint').textContent = ui.hint;

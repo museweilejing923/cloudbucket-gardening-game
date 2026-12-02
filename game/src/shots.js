@@ -33,7 +33,9 @@ export function stageCover(state, view) {
   setBasket(state, { pepper: 2, sunbean: 1 });
   plantAt(state, 0, 'pepper', 4, 1);
   plantAt(state, 1, 'sunbean', 2, 1);
-  plantAt(state, 2, 'lettuce', 2, 2);
+  // Bed 2 soggy (3) so the cover shows all four moisture levels:
+  // 3 here, 2 on beds 6/7, 1 across the middle, 0 thirsty on bed 10.
+  plantAt(state, 2, 'lettuce', 2, 3);
   plantAt(state, 3, 'melon', 4, 1);
   plantAt(state, 4, 'star', 2, 1);
   plantAt(state, 5, 'pepper', 3, 1);
