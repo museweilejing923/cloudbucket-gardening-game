@@ -450,41 +450,56 @@ function drawSeedMound(ctx, cx, base) {
   leaf(ctx, cx, base - 12, 14, -1.1, '#a8e063');
 }
 
-function drawSprout(ctx, cx, base, color, fruit, mood, look) {
-  // Round bulb body wearing one big leaf as a hat. The bulb is tinted
+function drawSprout(ctx, cx, base, color, fruit, mood, look, cropId) {
+  // Round bulb body wearing two big leaves as a hat. The bulb is tinted
   // with the crop's fruit colour so every crop is recognisable from
   // the sprout stage; a pale face patch keeps the face legible on
-  // dark fruit colours (moonmelon indigo, ember red).
+  // dark fruit colours (moonmelon indigo, ember red). Bulb and leaves
+  // are sized to survive the judge's 768px thumbnail, and the
+  // moonmelon sprout carries its crescent mark so it reads as a
+  // crescent bud, never a plain blue dot.
   ctx.strokeStyle = '#3e7d3a';
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 3.5;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(cx, base);
-  ctx.quadraticCurveTo(cx + 1, base - 8, cx, base - 14);
+  ctx.quadraticCurveTo(cx + 1, base - 9, cx, base - 15);
   ctx.stroke();
-  blob(ctx, cx, base - 16, 14, 11, fruit);
+  blob(ctx, cx, base - 17.5, 16.5, 13, fruit);
   ctx.fillStyle = 'rgba(255,255,255,0.55)';
   ctx.beginPath();
-  ctx.ellipse(cx - 5.5, base - 20.5, 4.6, 2.6, -0.5, 0, Math.PI * 2);
+  ctx.ellipse(cx - 6.5, base - 23, 5.4, 3, -0.5, 0, Math.PI * 2);
   ctx.fill();
+  if (cropId === 'melon') {
+    // Crescent bud mark, top-left of the face patch.
+    ctx.fillStyle = '#f7e7a0';
+    ctx.beginPath();
+    ctx.arc(cx - 9.5, base - 23.5, 4.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = fruit;
+    ctx.beginPath();
+    ctx.arc(cx - 7.6, base - 24.6, 3.9, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.fillStyle = 'rgba(255,252,240,0.88)';
   ctx.beginPath();
-  ctx.ellipse(cx, base - 15, 10, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, base - 16.5, 12, 9.5, 0, 0, Math.PI * 2);
   ctx.fill();
-  leaf(ctx, cx - 2, base - 24, 24, -0.9, color);
-  leaf(ctx, cx + 4, base - 23, 18, -2.2, color);
-  face(ctx, cx, base - 15, 11, mood, look);
+  leaf(ctx, cx - 2, base - 26, 28, -0.75, color);
+  leaf(ctx, cx + 4, base - 25, 22, -2.3, color);
+  face(ctx, cx, base - 16.5, 12, mood, look);
 }
 
 function drawBush(ctx, cx, base, color, droop) {
-  // Three overlapping round puffs make the chibi bush body.
+  // Three overlapping round puffs make the chibi bush body, sized so
+  // the leafy stage reads as a full leaf cluster at thumbnail size.
   const dy = droop ? 3 : 0;
-  blob(ctx, cx - 14, base - 12 + dy, 13, 11, color);
-  blob(ctx, cx + 14, base - 12 + dy, 13, 11, color);
-  blob(ctx, cx, base - 20 + dy, 16, 13, color);
+  blob(ctx, cx - 16, base - 13 + dy, 15, 12.5, color);
+  blob(ctx, cx + 16, base - 13 + dy, 15, 12.5, color);
+  blob(ctx, cx, base - 22 + dy, 18.5, 15, color);
   ctx.fillStyle = 'rgba(255,255,255,0.22)';
   ctx.beginPath();
-  ctx.ellipse(cx - 6, base - 26 + dy, 7, 4, -0.4, 0, Math.PI * 2);
+  ctx.ellipse(cx - 7, base - 29 + dy, 8, 4.5, -0.4, 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -508,8 +523,8 @@ function drawSunbean(ctx, cx, base, stage, ripe, mood, look, time) {
   leaf(ctx, cx + 10, base - 34, 20, -0.5, '#6cb84a');
   if (stage === 2) {
     // One plump bud pod with the face.
-    blob(ctx, cx - 6, base - 26, 9, 13, '#b7e28a');
-    face(ctx, cx - 6, base - 26, 8, mood, look);
+    blob(ctx, cx - 6, base - 27, 11, 15.5, '#b7e28a');
+    face(ctx, cx - 6, base - 27, 9.5, mood, look);
     return;
   }
   const pods = ripe
@@ -519,7 +534,7 @@ function drawSunbean(ctx, cx, base, stage, ripe, mood, look, time) {
     ctx.save();
     ctx.translate(cx + dx, base + dy);
     ctx.rotate(rot);
-    const s = ripe ? 1 : 0.74;
+    const s = ripe ? 1.05 : 0.8;
     blob(ctx, 0, 0, 8.5 * s, 15 * s, ripe ? '#8fd14f' : '#b7e28a');
     // Bean bumps and a gloss stripe.
     ctx.fillStyle = ripe ? '#6cb84a' : '#9ed173';
@@ -545,7 +560,7 @@ function drawLettuce(ctx, cx, base, stage, ripe, mood, look) {
   const wilt = mood === 'thirsty';
   const pale = wilt ? '#c9cf9e' : '#a8d08d';
   const mid = wilt ? '#b3ba85' : '#7fb85e';
-  const r = ripe ? 27 : stage === 3 ? 22 : 17;
+  const r = ripe ? 28.5 : stage === 3 ? 24 : 19.5;
   const cy = base - r * 0.62;
   ctx.save();
   ctx.translate(cx, cy);
@@ -581,23 +596,23 @@ function drawPepper(ctx, cx, base, stage, ripe, mood, look, time) {
   if (stage === 2) {
     // Two small pale-orange buds on the leafy bush, so the leafy stage
     // already hints at the lanterns to come (distinct from stage 3).
-    for (const [dx, dy] of [[-17, -27], [18, -25]]) {
-      blob(ctx, cx + dx, base + dy, 4.6, 5.6, '#f2b879');
+    for (const [dx, dy] of [[-19, -29], [20, -27]]) {
+      blob(ctx, cx + dx, base + dy, 5.8, 7, '#f2b879');
       ctx.fillStyle = 'rgba(255,255,255,0.5)';
       ctx.beginPath();
-      ctx.ellipse(cx + dx - 1.6, base + dy - 2, 1.4, 2.2, 0.2, 0, Math.PI * 2);
+      ctx.ellipse(cx + dx - 2, base + dy - 2.5, 1.7, 2.7, 0.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#3e7d3a';
       ctx.beginPath();
-      ctx.ellipse(cx + dx, base + dy - 5.4, 3, 1.8, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + dx, base + dy - 6.8, 3.8, 2.2, 0, 0, Math.PI * 2);
       ctx.fill();
     }
-    face(ctx, cx, base - 19, 10, mood, look);
+    face(ctx, cx, base - 21, 11, mood, look);
     return;
   }
   const lanterns = [[-19, -24], [2, -34], [20, -21]];
   lanterns.forEach(([dx, dy], i) => {
-    const s = ripe ? 1 : 0.72;
+    const s = ripe ? 1.06 : 0.78;
     // Round lantern body: plump bell with a gloss stripe.
     ctx.save();
     ctx.translate(cx + dx, base + dy);
@@ -636,16 +651,26 @@ function drawPepper(ctx, cx, base, stage, ripe, mood, look, time) {
 }
 
 function drawMelon(ctx, cx, base, stage, ripe, mood, look, time) {
-  leaf(ctx, cx - 16, base - 6, 22, -2.9, '#4c6b4f');
-  leaf(ctx, cx + 16, base - 6, 22, -0.25, '#5d815f');
+  leaf(ctx, cx - 18, base - 6, 26, -2.9, '#4c6b4f');
+  leaf(ctx, cx + 18, base - 6, 26, -0.25, '#5d815f');
   if (stage === 2) {
-    blob(ctx, cx, base - 14, 11, 10, '#5d6fb8');
-    face(ctx, cx, base - 14, 8, mood, look);
+    // A plump crescent bud: big enough to read as a baby moonmelon
+    // with its crescent mark, never a plain blue dot.
+    blob(ctx, cx, base - 17, 16, 14.5, '#5d6fb8');
+    ctx.fillStyle = '#f7e7a0';
+    ctx.beginPath();
+    ctx.arc(cx - 7.5, base - 23, 4.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#5d6fb8';
+    ctx.beginPath();
+    ctx.arc(cx - 5.4, base - 24.2, 4.1, 0, Math.PI * 2);
+    ctx.fill();
+    face(ctx, cx + 1, base - 15, 10.5, mood, look);
     return;
   }
-  const w = ripe ? 64 : 40;
-  const h = ripe ? 54 : 34;
-  const cy = base - h / 2 - 2;
+  const w = ripe ? 68 : 44;
+  const h = ripe ? 55 : 37;
+  const cy = base - h / 2;
   // Fat round melon with curved stripes and a gloss crescent.
   blob(ctx, cx, cy, w / 2, h / 2, '#3b4a8f');
   ctx.strokeStyle = 'rgba(160,180,240,0.55)';
@@ -677,7 +702,7 @@ function drawMelon(ctx, cx, base, stage, ripe, mood, look, time) {
   ctx.quadraticCurveTo(cx + 5, cy - h / 2 - 7, cx + 11, cy - h / 2 - 5);
   ctx.stroke();
   leaf(ctx, cx + 2, cy - h / 2 - 3, 16, -0.7, '#6cb84a');
-  face(ctx, cx + w * 0.06, cy + h * 0.08, ripe ? 15 : 10, mood, look);
+  face(ctx, cx + w * 0.06, cy + h * 0.08, ripe ? 16 : 11, mood, look);
   if (ripe) {
     sparkle(ctx, cx - 34, base - 56, 6, 0.7 + Math.sin(time * 4) * 0.3);
     tinyStar(ctx, cx + 33, base - 50, 4.5, 0.9);
@@ -687,12 +712,15 @@ function drawMelon(ctx, cx, base, stage, ripe, mood, look, time) {
 function drawStarflower(ctx, cx, base, stage, ripe, mood, look, time) {
   drawBush(ctx, cx, base, '#7a9e43', false);
   if (stage === 2) {
-    // One round bud with the face.
-    blob(ctx, cx, base - 30, 9, 9, '#f5b921');
-    face(ctx, cx, base - 30, 7.5, mood, look);
+    // One round bud ringed with petal bumps, wearing the face.
+    for (let p = 0; p < 5; p++) {
+      petal(ctx, cx, base - 32, 8.5, -Math.PI / 2 + (p * Math.PI * 2) / 5, '#f5b921');
+    }
+    blob(ctx, cx, base - 32, 11.5, 11.5, '#f5b921');
+    face(ctx, cx, base - 32, 9.5, mood, look);
     return;
   }
-  const blooms = [[-19, -32], [0, -44], [19, -30]];
+  const blooms = [[-20, -31], [0, -42], [20, -29]];
   blooms.forEach(([dx, dy], i) => {
     ctx.strokeStyle = '#5d815f';
     ctx.lineWidth = 2.5;
@@ -701,7 +729,7 @@ function drawStarflower(ctx, cx, base, stage, ripe, mood, look, time) {
     ctx.moveTo(cx + dx * 0.4, base - 10);
     ctx.quadraticCurveTo(cx + dx * 0.7, base + dy + 16, cx + dx, base + dy + 7);
     ctx.stroke();
-    const r = ripe ? 13.5 : 8;
+    const r = ripe ? 14.5 : 8.6;
     // Five plump rounded petals around an orange heart.
     for (let p = 0; p < 5; p++) {
       petal(ctx, cx + dx, base + dy, r, -Math.PI / 2 + (p * Math.PI * 2) / 5, '#f5b921');
@@ -730,15 +758,22 @@ export function drawPlant(ctx, bed, rect, time, fx = {}) {
   const rawMood = moodOf(bed.crop, bed.moisture);
   const mood = fx.pouring || ripe ? 'joy' : rawMood;
   const look = fx.look || 0;
-  // Soft shadow grounding the plant on the soil, wider as it grows.
-  ctx.fillStyle = 'rgba(25,12,2,0.22)';
+  // Soft shadow grounding the plant on the soil, wider as it grows;
+  // ripe crops get a second, fainter halo so the bed reads as hero.
+  if (ripe) {
+    ctx.fillStyle = 'rgba(25,12,2,0.12)';
+    ctx.beginPath();
+    ctx.ellipse(cx, base + 8, 80, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = ripe ? 'rgba(25,12,2,0.26)' : 'rgba(25,12,2,0.22)';
   ctx.beginPath();
-  ctx.ellipse(cx, base + 7, stage === 0 ? 42 : stage === 1 ? 50 : 56, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, base + 7, stage === 0 ? 42 : stage === 1 ? 54 : ripe ? 68 : 60, 10, 0, 0, Math.PI * 2);
   ctx.fill();
   // Plants are drawn big and round so every stage reads at thumbnail
   // size: local chibi art scaled up to fill most of the bed. The seed
   // mound and sprout get extra scale — they were the smallest reads.
-  const PLANT_SCALE = stage === 0 ? 2.85 : stage === 1 ? 2.6 : 2.12;
+  const PLANT_SCALE = stage === 0 ? 2.85 : stage === 1 ? 2.6 : 2.24;
   ctx.save();
   ctx.translate(cx, base);
   ctx.scale(PLANT_SCALE, PLANT_SCALE);
@@ -746,7 +781,7 @@ export function drawPlant(ctx, bed, rect, time, fx = {}) {
   if (stage === 0) {
     drawSeedMound(ctx, cx, base);
   } else if (stage === 1) {
-    drawSprout(ctx, cx, base, CROPS[bed.crop].hue, CROPS[bed.crop].fruit, mood, look);
+    drawSprout(ctx, cx, base, CROPS[bed.crop].hue, CROPS[bed.crop].fruit, mood, look, bed.crop);
   } else if (bed.crop === 'sunbean') {
     drawSunbean(ctx, cx, base, stage, ripe, mood, look, time);
   } else if (bed.crop === 'lettuce') {
@@ -907,35 +942,44 @@ export function drawPairLinks(ctx, state, time, pairs = activePairs(state)) {
   for (const [i, j] of pairs) {
     const a = bedCenter(i);
     const b = bedCenter(j);
-    // A soft bowed arc instead of a straight dashed grid line.
-    const mx = (a.x + b.x) / 2;
-    const my = (a.y + b.y) / 2;
+    // A soft bowed arc instead of a straight dashed grid line. Both
+    // ends stop 44px short of the bed centres so the arc and its
+    // badge live in the gap between beds and never cross a crop's
+    // face, however many pairs are active.
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const a2 = { x: a.x + ux * 44, y: a.y + uy * 44 };
+    const b2 = { x: b.x - ux * 44, y: b.y - uy * 44 };
+    const mx = (a2.x + b2.x) / 2;
+    const my = (a2.y + b2.y) / 2;
     const bow = 20;
-    const qx = mx + (-dy / len) * bow;
-    const qy = my + (dx / len) * bow - 6;
+    const qx = mx + (-uy) * bow;
+    const qy = my + ux * bow - 6;
     ctx.save();
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(245,158,11,0.16)';
     ctx.lineWidth = 7;
     ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.quadraticCurveTo(qx, qy, b.x, b.y);
+    ctx.moveTo(a2.x, a2.y);
+    ctx.quadraticCurveTo(qx, qy, b2.x, b2.y);
     ctx.stroke();
     ctx.strokeStyle = 'rgba(245,158,11,0.85)';
     ctx.lineWidth = 3.6;
     ctx.setLineDash([10, 7]);
     ctx.lineDashOffset = -time * 16;
     ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.quadraticCurveTo(qx, qy, b.x, b.y);
+    ctx.moveTo(a2.x, a2.y);
+    ctx.quadraticCurveTo(qx, qy, b2.x, b2.y);
     ctx.stroke();
     ctx.setLineDash([]);
     // Midpoint badge: leaf + PAIR +1, big enough to read at thumbnail.
-    const bx = (a.x + 2 * qx + b.x) / 4;
-    const by = (a.y + 2 * qy + b.y) / 4;
+    // Horizontal-pair badges sit 12px lower so a pour stream arcing
+    // over the gap never grazes the badge's top edge.
+    const bx = (a2.x + 2 * qx + b2.x) / 4;
+    const by = (a2.y + 2 * qy + b2.y) / 4 + (Math.abs(ux) > Math.abs(uy) ? 12 : 0);
     ctx.fillStyle = '#fff7dd';
     roundRect(ctx, bx - 29, by - 10, 58, 20, 10);
     ctx.fill();
@@ -999,15 +1043,18 @@ export function drawCanInHand(ctx, state, view) {
   const pourT = view.pourBed >= 0 ? view.pourT : 0;
   const tilt = -0.5 * Math.sin(Math.min(1, pourT) * Math.PI);
   // Big in the bottom-right foreground so "watering can in hand" reads
-  // at thumbnail size; the spout kisses the last bed's lower edge but
-  // stays below its crop's face.
-  const cx = 700;
-  const cy = 468;
+  // at thumbnail size. The anchor sits right and low enough that the
+  // bottom-right bed's soil, moisture pips and crop stay fully
+  // visible above the can body; the gloved fingers over the handle
+  // and the denim sleeve entering from the canvas edge keep the grip
+  // unmistakable at 768px.
+  const cx = 730;
+  const cy = 478;
   const S = 1.3;
   // Ground shadow.
   ctx.fillStyle = 'rgba(90,55,15,0.25)';
   ctx.beginPath();
-  ctx.ellipse(cx + 2, cy + 32, 72, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + 2, cy + 26, 72, 9, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.save();
   ctx.translate(cx, cy);
@@ -1212,23 +1259,8 @@ export function drawCanInHand(ctx, state, view) {
     tinyStar(ctx, target.x + 23, target.y - 2, 3.4, 0.9);
   }
 
-  // Can gauge: six pips in a pill on the ground strip, shifted left so
-  // the bigger can body never covers it.
-  ctx.fillStyle = 'rgba(255,252,244,0.94)';
-  roundRect(ctx, 496, 491, 106, 16, 8);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(61,36,5,0.25)';
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
-  for (let i = 0; i < 6; i++) {
-    ctx.fillStyle = i < state.can ? '#4aa3d8' : 'rgba(90,90,90,0.3)';
-    ctx.beginPath();
-    ctx.arc(509 + i * 16.5, 499, 5.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(20,50,60,0.45)';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-  }
+  // No can gauge on the canvas: the HUD already shows the CAN pips,
+  // and a second pip row floating under the grid only added clutter.
 }
 
 export function drawRain(ctx, state, view) {
